@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POLICE SYSTEM - Caso: Omicidi Rosmini</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;700&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #020617; color: #f1f5f9; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .case-active { background: rgba(153, 27, 27, 0.3); border: 2px solid #ef4444; }
+        
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; align-items: center; justify-content: center; padding: 2rem; }
+        .modal.active { display: flex; }
+
+        .paper {
+            background: white;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+            max-width: 800px;
+            min-height: 1000px;
+            padding: 60px 80px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            line-height: 1.6;
+        }
+        .paper::before {
+            content: "CONFIDENTIAL - POLICE DEPT";
+            position: absolute;
+            top: 40px;
+            right: 80px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #cbd5e1;
+            letter-spacing: 2px;
+        }
+        /* Stile specifico per la prima letter nera */
+        .first-letter-black {
+            background-color: #f1f5f9;
+            color: #000000;
+            padding: 0 2px;
+            border-radius: 2px;
+            font-weight: 900;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="publicPortal" class="fixed inset-0 z-40 flex flex-col justify-between bg-slate-950 overflow-y-auto">
+        <header class="w-full px-6 py-4 flex justify-between items-center border-b border-white/5 bg-slate-900/50 backdrop-blur-md">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-shield-alt text-red-600"></i>
+                <span class="text-xs uppercase font-bold tracking-widest text-slate-400">Ministero dell'Interno</span>
+            </div>
+            <button onclick="openLogin()" class="text-xs uppercase tracking-wider font-bold text-red-500 hover:text-red-400 transition flex items-center gap-2 bg-red-950/20 border border-red-950 px-4 py-2 rounded-xl">
+                <i class="fas fa-lock"></i> Accedi
+            </button>
+        </header>
+
+        <div class="w-full max-w-2xl mx-auto px-6 py-12 flex-grow flex flex-col justify-center">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase italic leading-tight">
+                    INVIA SEGNALAZIONI PER IL CASO <span class="text-red-600">#2387</span> LICEO ROSMINI
+                </h1>
+                <p class="text-slate-400 text-xs mt-3 uppercase tracking-wider">Canale sicuro e cifrato per la collaborazione cittadina</p>
+            </div>
+
+            <div class="glass p-6 sm:p-8 rounded-3xl border-t-4 border-red-600 space-y-4 shadow-2xl">
+                <form id="reportForm" onsubmit="handleReportSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Nome e Cognome</label>
+                            <input type="text" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-red-600 outline-none transition" placeholder="Nome dell'informatore">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Recapito Telefonico / Email</label>
+                            <input type="text" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-red-600 outline-none transition" placeholder="+39 333 •••••••">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Indirizzo di Residenza</label>
+                        <input type="text" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-red-600 outline-none transition" placeholder="Via/Piazza, Città">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Dettagli della Segnalazione</label>
+                        <textarea required rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:border-red-600 outline-none transition resize-none" placeholder="Scrivi qui tutte le informazioni utili sul caso..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-red-700 hover:bg-red-600 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg uppercase text-xs tracking-widest font-black">
+                        Invia Segnalazione Reperto
+                    </button>
+                </form>
+                <div id="reportSuccess" class="hidden p-4 rounded-xl font-bold text-sm mono text-center bg-emerald-950/40 border border-emerald-500 text-emerald-400">
+                    <i class="fas fa-check-circle mr-2"></i> Grazie della segnalazione! Tutto è utile!
+                </div>
+            </div>
+        </div>
+
+        <footer class="w-full text-center py-4 text-[10px] text-slate-600 uppercase tracking-widest border-t border-white/5">
+            Dipartimento di Pubblica Sicurezza • Archivio Digitale Protetto
+        </footer>
+    </div>
+
+    <div id="loginSection" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-950 p-6">
+        <div class="glass p-8 rounded-2xl w-full max-w-md shadow-2xl text-center border-t-4 border-red-600 relative">
+            <button onclick="closeLogin()" class="absolute top-4 left-4 text-slate-500 hover:text-white transition">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <i class="fas fa-fingerprint text-5xl text-red-600 mb-4"></i>
+            <h1 class="text-2xl font-black tracking-tighter mb-2 italic">MINISTERO DELL'INTERNO</h1>
+            <p class="text-slate-400 text-[10px] mb-8 uppercase tracking-[0.3em]">Accesso Riservato Operativo</p>
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase ml-1">Username</label>
+                    <input type="text" id="userInput" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white mt-1 mono" placeholder="Inserire username...">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase ml-1">Password (4 Cifre)</label>
+                    <div class="flex justify-between gap-2 mt-1">
+                        <input type="password" maxlength="1" class="code-login w-12 h-12 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-bold text-xl mono focus:border-red-600 outline-none">
+                        <input type="password" maxlength="1" class="code-login w-12 h-12 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-bold text-xl mono focus:border-red-600 outline-none">
+                        <input type="password" maxlength="1" class="code-login w-12 h-12 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-bold text-xl mono focus:border-red-600 outline-none">
+                        <input type="password" maxlength="1" class="code-login w-12 h-12 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-bold text-xl mono focus:border-red-600 outline-none">
+                    </div>
+                </div>
+                <button onclick="checkLogin()" class="w-full bg-red-700 hover:bg-red-600 text-white font-bold py-3 rounded-lg transition-all shadow-lg shadow-red-900/20 uppercase text-sm tracking-widest">
+                    Entra nel Sistema
+                </button>
+            </div>
+            <p id="loginError" class="text-red-500 text-[10px] mt-4 hidden font-bold">ACCESSO NEGATO. COORDINATE GPS INVIATE ALLA CENTRALE.</p>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <nav class="glass fixed top-0 w-full z-40 border-b border-red-900/30 px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-shield-virus text-red-600 text-xl"></i>
+                <span class="font-black tracking-tighter text-xl uppercase">Criminal<span class="text-red-600">Tracker</span></span>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="https://dellicompagniwalter-bot.github.io/dailybank/" target="_blank" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 rounded-xl px-4 py-2 text-xs font-bold uppercase transition tracking-tight">
+                    <i class="fas fa-wallet text-red-500"></i> Account bancario
+                </a>
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-bold uppercase mono text-red-500">CASO ATTIVO: ROSMINI_01</p>
+                    <p class="text-[9px] text-slate-400">OPERATORE: C. BUONA - AMMINISTRATRICE DEL SITO</p>
+                </div>
+                <button onclick="location.reload()" class="text-slate-600 hover:text-white transition">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </nav>
+
+        <main class="pt-24 pb-12 px-4 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-8 space-y-6">
+                <div class="glass p-8 rounded-3xl border-r-8 border-red-600 shadow-2xl">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="flex-shrink-0">
+                            <div class="w-48 h-60 bg-slate-900 rounded-xl border-4 border-slate-800 flex items-center justify-center relative overflow-hidden">
+                                <i class="fas fa-user-secret text-6xl text-slate-700"></i>
+                                <div class="absolute bottom-0 w-full bg-red-600/80 text-white text-[10px] text-center font-bold py-1">SORVEGLIATO SPECIALE</div>
+                            </div>
+                            <p class="text-center mt-2 mono text-[10px] text-slate-500 italic">ID_FILE: #D-X</p>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="border-b border-white/10 pb-4">
+                                <h2 class="text-4xl font-black uppercase tracking-tighter text-white">Denisio Collina</h2>
+                                <p class="text-red-500 font-bold text-sm tracking-widest uppercase mt-1">Soggetto ad Alta Pericolosità</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mt-6">
+                                <div class="bg-slate-900/50 p-3 rounded-lg border border-white/5">
+                                    <span class="text-[9px] text-slate-500 uppercase block">Ultima Posizione Nota</span>
+                                    <span class="text-sm mono">Perimetro Esterno Liceo Rosmini</span>
+                                </div>
+                                <div class="bg-slate-900/50 p-3 rounded-lg border border-white/5">
+                                    <span class="text-[9px] text-slate-500 uppercase block">Status Psichiatrico</span>
+                                    <span class="text-sm text-yellow-500 font-bold uppercase">Instabile</span>
+                                </div>
+                                <div class="bg-slate-900/50 p-3 rounded-lg border border-white/5">
+                                    <span class="text-[9px] text-slate-500 uppercase block">Alias Cognitivi</span>
+                                    <span class="text-sm italic">"Il Correttore"</span>
+                                </div>
+                                <div class="bg-slate-900/50 p-3 rounded-lg border border-white/5">
+                                    <span class="text-[9px] text-slate-500 uppercase block">Armi Associate</span>
+                                    <span class="text-sm text-red-400">Arma da taglio, Strumenti digitali</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass p-8 rounded-3xl border border-red-600/30 text-center space-y-4">
+                    <div class="flex items-center justify-center gap-3 text-red-500 font-bold text-xs uppercase tracking-[0.2em]">
+                        <i class="fas fa-exclamation-triangle animate-pulse"></i> Fase Conclusiva Dibattimento <i class="fas fa-exclamation-triangle animate-pulse"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black uppercase text-white tracking-tight">Il verdetto richiede la massima precisione</h3>
+                    <button onclick="toggleModal('soluzioneModal')" class="inline-flex items-center gap-3 bg-gradient-to-r from-red-800 to-red-600 hover:from-red-700 hover:to-red-500 text-white font-black px-8 py-4 rounded-2xl transition-all shadow-xl shadow-red-950/50 text-sm uppercase tracking-wider border border-red-500/20 transform hover:-translate-y-0.5">
+                        <i class="fas fa-gavel"></i> Inserisci la Soluzione Finale
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-6">
+                <div class="glass p-4 rounded-2xl border border-white/10">
+                    <div class="relative mb-4">
+                        <input type="text" id="dbSearchInput" oninput="searchDatabase()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 pl-10 text-xs mono text-white focus:border-red-600 outline-none" placeholder="Cerca nel database...">
+                        <i class="fas fa-search absolute left-3 top-3.5 text-slate-500 text-sm"></i>
+                    </div>
+                    <div class="max-h-60 overflow-y-auto space-y-2 pr-1" id="dbRecordsList"></div>
+                </div>
+                <div class="case-active p-6 rounded-3xl shadow-xl">
+                    <h3 class="text-red-500 font-black text-lg mb-4 flex items-center justify-between uppercase italic">Caso Aperto <i class="fas fa-folder-open"></i></h3>
+                    <button onclick="toggleModal('fascicoloModal')" class="w-full mt-6 py-3 bg-red-600 text-white font-bold text-xs rounded-xl hover:bg-red-500 transition shadow-lg shadow-red-900/40 uppercase">Vedi Fascicolo Completo</button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-12 mt-12">
+                <div class="glass p-8 rounded-3xl border-t-2 border-dashed border-slate-700">
+                    <div id="hiddenAuth" class="text-center py-8">
+                        <i class="fas fa-lock text-3xl text-slate-600 mb-4"></i>
+                        <div class="flex flex-col items-center max-w-xs mx-auto gap-3">
+                            <div class="flex justify-between gap-2 w-full">
+                                <input type="password" maxlength="1" class="code-hidden w-12 h-12 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-bold text-xl mono focus:border-red-600 outline-none">
+                                <input type="password" maxlength="1" class="code-hidden w-12 h-12 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-bold text-xl mono focus:border-red-600 outline-none">
+                                <input type="password" maxlength="1" class="code-hidden w-12 h-12 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-bold text-xl mono focus:border-red-600 outline-none">
+                                <input type="password" maxlength="1" class="code-hidden w-12 h-12 text-center bg-slate-900 border border-slate-700 rounded-lg text-white font-bold text-xl mono focus:border-red-600 outline-none">
+                            </div>
+                            <button onclick="unlockHidden()" class="w-full bg-slate-700 hover:bg-red-600 py-3 rounded-lg transition font-bold text-xs uppercase">Sblocca</button>
+                        </div>
+                    </div>
+                    <div id="hiddenContent" class="hidden">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            <div onclick="openDocumentoFoto()" class="bg-slate-900 p-6 rounded-2xl border border-white/5 hover:border-red-600/50 transition cursor-pointer group">
+                                <i class="fas fa-file-image text-4xl text-slate-600 group-hover:text-red-500 mb-4 transition"></i>
+                                <p class="text-xs font-bold uppercase tracking-tighter">evidenza_02.png</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="soluzioneModal" class="modal">
+        <div class="glass max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-10 rounded-3xl relative border-t-8 border-red-600 shadow-2xl">
+            <button onclick="toggleModal('soluzioneModal')" class="absolute top-6 right-6 text-slate-400 hover:text-white transition"><i class="fas fa-times text-xl"></i></button>
+            <div class="border-b border-white/10 pb-4 mb-6">
+                <h2 class="text-2xl font-black uppercase tracking-tight text-white italic">Chiusura Registro Dibattimentale</h2>
+                <div class="mt-2 inline-block bg-red-950/80 border border-red-700/50 px-3 py-1.5 rounded-lg text-xs font-bold text-red-400 uppercase tracking-widest mono">1 SOLO TENTATIVO DISPONIBILE!</div>
+            </div>
+            <div id="soluzioneForm" class="space-y-6">
+                <div><label class="text-xs font-bold text-slate-300 block">1. Chi è l'assassino?</label><input type="text" id="ans1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white outline-none"><div id="feedback1" class="hidden text-xs font-bold p-2.5 rounded-lg mt-1 mono"></div></div>
+                <div><label class="text-xs font-bold text-slate-300 block">2. C’è un complice? Chi?</label><input type="text" id="ans2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white outline-none"><div id="feedback2" class="hidden text-xs font-bold p-2.5 rounded-lg mt-1 mono"></div></div>
+                <div><label class="text-xs font-bold text-slate-300 block">3. Chi ha scritto la lettera anonima?</label><input type="text" id="ans3" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white outline-none"><div id="feedback3" class="hidden text-xs font-bold p-2.5 rounded-lg mt-1 mono"></div></div>
+                <div><label class="text-xs font-bold text-slate-300 block">4. Come ha fatto l’assassino a scappare?</label><textarea id="ans4" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white resize-none outline-none"></textarea><div id="feedback4" class="hidden text-xs p-3 rounded-xl mt-1 mono bg-slate-900"></div></div>
+                <div><label class="text-xs font-bold text-slate-300 block">5. Ricostruisci la storia. Sono collegati gli omicidi?</label><textarea id="ans5" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white resize-none outline-none"></textarea><div id="feedback5" class="hidden text-xs p-3 rounded-xl mt-1 mono bg-slate-900"></div></div>
+                <button onclick="submitSoluzioneFinale()" id="submitFinalBtn" class="w-full bg-red-700 hover:bg-red-600 text-white font-black py-4 rounded-xl transition text-xs uppercase tracking-widest mt-4">Invia Reperto Verbale Definitivo</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="fascicoloModal" class="modal"><div class="glass max-w-4xl w-full p-12 rounded-3xl border-t-8 border-red-600 relative"><button onclick="toggleModal('fascicoloModal')" class="absolute top-6 right-6 text-slate-400 hover:text-white"><i class="fas fa-times text-2xl"></i></button><h2 class="text-3xl font-black uppercase mb-6">Fascicolo Investigativo</h2></div></div>
+    
+    <!-- Modal foto modificato per evitare ultra-zoom -->
+    <div id="photoModal" class="modal">
+        <div class="relative bg-slate-900 p-4 rounded-2xl max-w-2xl w-full flex flex-col items-center border border-white/10">
+            <button onclick="toggleModal('photoModal')" class="absolute top-4 right-4 bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition z-50 hover:bg-red-500">
+                <i class="fas fa-times"></i>
+            </button>
+            <img src="https://www.dropbox.com/scl/fi/s9vzmf0v59h6p04n0ci9m/Testo-del-paragrafo-2.png?rlkey=noulptyred5tmz2badparyj7p&st=g9ewd0z2&raw=1" class="w-full max-h-[75vh] object-contain rounded-xl">
+        </div>
+    </div>
+
+    <script>
+        const databaseSoggetti = [
+            { nome: "Silvana Aghi", data: "19/04/1993", cf: "GHASVN93D59H612T" },
+            { nome: "Walter White", data: "11/04/1993", cf: "WHTWTR93D11H612A" },
+            { nome: "Nathan Cupo", data: "18/05/1993", cf: "CPUNHN93E18H612E" },
+            { nome: "Naomi Baffetti", data: "17/08/1993", cf: "BFFNMA93M57H612L" },
+            { nome: "Elena Contessa", data: "28/02/1993", cf: "CNTLNE93B68H612O" },
+            { nome: "Davide Curtains", data: "24/04/1993", cf: "CRTDVD93D24H612S" },
+            { nome: "Asma Sgarri", data: "31/01/1993", cf: "SGRSMA93A71H612S" },
+            { nome: "Gino Andrei", data: "31/10/1993", cf: "NDRGNI93R31H612Y" },
+            { nome: "Adolfa Gigli", data: "11/12/1993", cf: "GGLDLF93T51H612E" },
+            { nome: "Giada Alfredini", data: "02/07/1993", cf: "LFRGDI93L42H612Z" },
+            { nome: "Gianni Marzi", data: "14/12/1993", cf: "MRZGNN93T14H612R" },
+            { nome: "Cicerone Piccione", data: "15/03/1993", cf: "PCCCRN93C15H612A" },
+            { nome: "Riccardo Liscio", data: "21/02/1993", cf: "LSCRCR93B21H612Q" },
+            { nome: "Alejandro Urna", data: "6/06/1993", cf: "RNULND93H06H612Z" },
+            { nome: "David Vige", data: "14/09/1993", cf: "VGIDVD93P14H612M" },
+            { nome: "Jake Zampa", data: "24/11/1993", cf: "ZMPJKA93S24H612U" },
+            { nome: "Denisio Collina", data: "20/11/1993", cf: "CLLDNS93S20H612Y" }
+        ];
+
+        // Gestione Auto-Focus per i blocchi di codice a 4 cifre
+        function setupCodeInputs(className) {
+            const inputs = document.querySelectorAll('.' + className);
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', (e) => {
+                    if (element = e.target.value) {
+                        if (index < inputs.length - 1) inputs[index + 1].focus();
+                    }
+                });
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                        inputs[index - 1].focus();
+                    }
+                });
+            });
+        }
+
+        // Avvia i controlli sulle caselle di testo dopo il caricamento della pagina
+        window.addEventListener('DOMContentLoaded', () => {
+            setupCodeInputs('code-login');
+            setupCodeInputs('code-hidden');
+        });
+
+        function renderDatabase(filter = "") {
+            const listContainer = document.getElementById('dbRecordsList');
+            listContainer.innerHTML = "";
+            const filtered = databaseSoggetti.filter(s => 
+                s.nome.toLowerCase().includes(filter.toLowerCase()) || 
+                s.cf.toLowerCase().includes(filter.toLowerCase())
+            );
+            filtered.forEach(s => {
+                const item = document.createElement('div');
+                item.className = "bg-slate-900/60 p-2.5 rounded-lg border border-white/5 text-[11px] mono";
+                
+                const cfFormattato = `<span class="first-letter-black">${s.cf.charAt(0)}</span>${s.cf.slice(1)}`;
+                
+                item.innerHTML = `
+                    <div class="text-white font-bold">${s.nome}</div>
+                    <div class="text-slate-400 flex justify-between mt-0.5 text-[10px]">
+                        <span>Nato il: ${s.data}</span>
+                        <span class="text-red-400/80">${cfFormattato}</span>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        function searchDatabase() { renderDatabase(document.getElementById('dbSearchInput').value); }
+        
+        function checkLogin() {
+            // Unisce il valore delle 4 caselle di login
+            const loginBoxes = document.querySelectorAll('.code-login');
+            let enteredPass = "";
+            loginBoxes.forEach(box => enteredPass += box.value);
+
+            if(document.getElementById('userInput').value === "beatrice.benedetti" && enteredPass === "2387") {
+                document.getElementById('publicPortal').classList.add('hidden');
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                renderDatabase();
+            } else { document.getElementById('loginError').classList.remove('hidden'); }
+        }
+
+        function unlockHidden() {
+            // Unisce il valore delle 4 caselle segrete
+            const hiddenBoxes = document.querySelectorAll('.code-hidden');
+            let enteredCode = "";
+            hiddenBoxes.forEach(box => enteredCode += box.value);
+
+            if(enteredCode === "1345") { 
+                document.getElementById('hiddenAuth').classList.add('hidden'); 
+                document.getElementById('hiddenContent').classList.remove('hidden'); 
+            } else { 
+                alert("ACCESSO NEGATO"); 
+            }
+        }
+
+        function toggleModal(id) { document.getElementById(id).classList.toggle('active'); }
+        function openDocumentoFoto() { toggleModal('photoModal'); }
+        function handleReportSubmit(e) { e.preventDefault(); document.getElementById('reportForm').reset(); document.getElementById('reportSuccess').classList.remove('hidden'); }
+        function openLogin() { document.getElementById('loginSection').classList.remove('hidden'); }
+        function closeLogin() { document.getElementById('loginSection').classList.add('hidden'); }
+
+        function submitSoluzioneFinale() {
+            const btn = document.getElementById('submitFinalBtn');
+            btn.setAttribute('disabled', 'true');
+            btn.className = "w-full bg-slate-800 text-slate-500 font-bold py-4 rounded-xl cursor-not-allowed text-xs uppercase mt-4";
+            btn.innerText = "REGISTRO BLOCCATO";
+
+            const sol = ["adolfa gigli", "riccardo liscio", "gino andrei"];
+            const solLong = ["Corrompendo l'ispettrice Beatrice Benedetti", "Sì, sono stati fatti tutti a causa delle stesse persone."];
+
+            for(let i=1; i<=3; i++) {
+                const inp = document.getElementById('ans'+i);
+                const fb = document.getElementById('feedback'+i);
+                inp.setAttribute('disabled', 'true');
+                fb.classList.remove('hidden');
+                if(inp.value.trim().toLowerCase() === sol[i-1]) {
+                    fb.className = "text-xs font-bold p-2.5 rounded-lg mt-1 mono bg-emerald-950/40 border border-emerald-500 text-emerald-400";
+                    fb.innerText = "Complimenti! Risposta Esatta.";
+                } else {
+                    fb.className = "text-xs font-bold p-2.5 rounded-lg mt-1 mono bg-red-950/40 border border-red-500 text-red-400";
+                    fb.innerText = "Errata. Corretta: " + sol[i-1];
+                }
+            }
+            for(let i=4; i<=5; i++) {
+                const inp = document.getElementById('ans'+i);
+                const fb = document.getElementById('feedback'+i);
+                inp.setAttribute('disabled', 'true');
+                fb.classList.remove('hidden');
+                fb.innerHTML = `<div class='text-amber-500 font-bold uppercase'>Risposta tua:</div><div class='text-slate-300 mb-2'>${inp.value}</div><div class='text-emerald-400 font-bold uppercase border-t border-white/5 pt-2'>Corretta:</div><div class='text-white'>${solLong[i-4]}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
